@@ -54,3 +54,9 @@ CLAUDE.md
 
 # private career docs (local only)
 docs/
+
+# obsidian vault (content/blog): 공유 설정 json만 커밋
+content/blog/.obsidian/*
+!content/blog/.obsidian/app.json
+!content/blog/.obsidian/templates.json
+!content/blog/.obsidian/core-plugins.json

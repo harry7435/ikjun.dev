@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { NotionPostMeta } from "@/lib/types/notion";
+import type { PostMeta } from "@/lib/types/post";
 import PostCard from "./PostCard";
 import CategoryFilter from "./CategoryFilter";
 import { track } from "@/app/components/analytics/mixpanel";
@@ -9,7 +9,7 @@ import { track } from "@/app/components/analytics/mixpanel";
 type CategoryType = "all" | "posts" | "notes";
 
 interface BlogClientProps {
-  posts: NotionPostMeta[];
+  posts: PostMeta[];
   stats: {
     all: number;
     posts: number;
@@ -44,6 +44,7 @@ export default function BlogClient({ posts, stats }: BlogClientProps) {
               subtitle={item.subtitle}
               category={item.category}
               tags={item.tags || []}
+              draft={item.draft}
               onClick={() =>
                 track("blog_post_click", {
                   slug: item.url.split("/").pop() ?? item.url,

@@ -8,6 +8,7 @@ interface PostCardProps {
   subtitle?: string;
   category?: "posts" | "notes";
   tags?: string[];
+  draft?: boolean;
   onClick?: () => void;
 }
 
@@ -18,6 +19,7 @@ export default function PostCard({
   subtitle,
   category,
   tags = [],
+  draft = false,
   onClick,
 }: PostCardProps) {
   const categoryConfig = {
@@ -47,6 +49,11 @@ export default function PostCard({
               {categoryConfig[category].label}
             </span>
           )}
+          {draft && (
+            <span className="rounded-full bg-stone-300 px-2 py-1 text-xs font-medium text-stone-700 dark:bg-gray-600 dark:text-gray-200">
+              초안
+            </span>
+          )}
           <time className="text-xs text-stone-600 dark:text-gray-400">
             {format(parseISO(postDate), "LLLL d, yyyy")}
           </time>
@@ -59,10 +66,9 @@ export default function PostCard({
 
         {/* 부제목 */}
         {subtitle && (
-          <div
-            className="mb-3 line-clamp-3 text-sm text-stone-600 dark:text-gray-300"
-            dangerouslySetInnerHTML={{ __html: subtitle }}
-          />
+          <p className="mb-3 line-clamp-3 text-sm text-stone-600 dark:text-gray-300">
+            {subtitle}
+          </p>
         )}
 
         {/* 태그 */}
