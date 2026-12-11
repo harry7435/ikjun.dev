@@ -1,32 +1,33 @@
+import { CATEGORIES, type PostCategory } from "../lib/category";
+
+type Selected = PostCategory | "all";
+
 interface CategoryFilterProps {
-  selectedCategory: "all" | "posts" | "notes";
-  onCategoryChange: (category: "all" | "posts" | "notes") => void;
-  stats: {
-    all: number;
-    posts: number;
-    notes: number;
-  };
+  selectedCategory: Selected;
+  onCategoryChange: (category: Selected) => void;
+  counts: Record<Selected, number>;
 }
 
 export default function CategoryFilter({
   selectedCategory,
   onCategoryChange,
-  stats,
+  counts,
 }: CategoryFilterProps) {
-  const categories = [
-    { key: "all", label: "전체", count: stats.all },
-    { key: "posts", label: "블로그", count: stats.posts },
-    { key: "notes", label: "노트", count: stats.notes },
-  ] as const;
+  const categories: { key: Selected; label: string }[] = [
+    { key: "all", label: "전체" },
+    ...CATEGORIES.map(({ key, label }) => ({ key, label })),
+  ];
 
   return (
-    <div className="mb-8">
+    <div className="mb-4">
       <div className="flex flex-wrap justify-center gap-2">
-        {categories.map(({ key, label, count }) => {
+        {categories.map(({ key, label }) => {
           const isSelected = selectedCategory === key;
           return (
             <button
               key={key}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() => onCategoryChange(key)}
               className={`
                 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200
@@ -48,7 +49,7 @@ export default function CategoryFilter({
                   }
                 `}
               >
-                {count}
+                {counts[key] ?? 0}
               </span>
             </button>
           );

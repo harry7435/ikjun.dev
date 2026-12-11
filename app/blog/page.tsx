@@ -4,12 +4,6 @@ import BlogClient from "./components/BlogClient";
 export default async function BlogPage() {
   const allContent = await getAllPostsMeta();
 
-  const categoryStats = {
-    all: allContent.length,
-    posts: allContent.filter((item) => item.category === "posts").length,
-    notes: allContent.filter((item) => item.category === "notes").length,
-  };
-
   return (
     <main className="min-h-screen bg-stone-100 text-stone-700 dark:bg-gray-900 dark:text-white">
       <div className="container mx-auto px-6 py-12 pt-24">
@@ -21,7 +15,7 @@ export default async function BlogPage() {
             </p>
           </div>
 
-          <BlogClient posts={allContent} stats={categoryStats} />
+          <BlogClient posts={allContent} />
         </div>
       </div>
     </main>

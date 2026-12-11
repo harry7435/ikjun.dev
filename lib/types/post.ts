@@ -1,4 +1,6 @@
-export type PostCategory = "posts" | "notes";
+import type { PostCategory } from "@/app/blog/lib/category";
+
+export type { PostCategory };
 
 /** 목록/카드 렌더에 필요한 메타데이터. 본문 마크다운을 포함하지 않는다. */
 export interface PostMeta {

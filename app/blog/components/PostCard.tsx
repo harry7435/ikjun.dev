@@ -1,12 +1,13 @@
 import { format, parseISO } from "date-fns";
 import Link from "next/link";
+import { getCategoryConfig, type PostCategory } from "../lib/category";
 
 interface PostCardProps {
   href: string;
   title: string;
   postDate: string;
   subtitle?: string;
-  category?: "posts" | "notes";
+  category?: PostCategory;
   tags?: string[];
   draft?: boolean;
   onClick?: () => void;
@@ -22,18 +23,6 @@ export default function PostCard({
   draft = false,
   onClick,
 }: PostCardProps) {
-  const categoryConfig = {
-    posts: {
-      label: "블로그",
-      color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
-    },
-    notes: {
-      label: "노트",
-      color:
-        "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-    },
-  };
-
   return (
     <Link href={href} onClick={onClick} className="block h-full">
       <article className="group flex h-full flex-col rounded-lg border border-stone-300/40 bg-stone-200/60 p-6 shadow-sm backdrop-blur-sm transition-[transform,shadow] hover:translate-y-[-2px] hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:shadow-gray-900/30 dark:hover:shadow-lg dark:hover:shadow-gray-700/30">
@@ -43,10 +32,10 @@ export default function PostCard({
             <span
               className={`
                 rounded-full px-2 py-1 text-xs font-medium
-                ${categoryConfig[category].color}
+                ${getCategoryConfig(category).color}
               `}
             >
-              {categoryConfig[category].label}
+              {getCategoryConfig(category).label}
             </span>
           )}
           {draft && (

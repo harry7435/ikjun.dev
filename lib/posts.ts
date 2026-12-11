@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { findWikilink } from "@/app/blog/lib/wikilink";
-import type { Post, PostCategory, PostMeta } from "./types/post";
+import { parseCategory, type PostCategory } from "@/app/blog/lib/category";
+import type { Post, PostMeta } from "./types/post";
 
 export const POSTS_DIR = path.join(process.cwd(), "content", "blog");
 
@@ -50,12 +51,7 @@ function parsePostFile(file: string): Post {
   }
   const date = toIsoDate(frontmatter, file);
 
-  const category = (data.category ?? "posts") as PostCategory;
-  if (category !== "posts" && category !== "notes") {
-    throw new Error(
-      `[blog] ${file}: category는 posts 또는 notes여야 합니다 (현재: ${String(data.category)})`
-    );
-  }
+  const category = parseCategory(data.category, file);
 
   const wikilinkLine = findWikilink(content);
   if (wikilinkLine) {
