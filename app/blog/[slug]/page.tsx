@@ -1,12 +1,14 @@
 import { format, parseISO } from "date-fns";
 import Link from "next/link";
-import { getAllPostsMeta, getPostBySlug } from "@/lib/notion";
+import { getAllPostsMeta, getPostBySlug } from "@/lib/posts";
 import { notFound } from "next/navigation";
 import MarkdownRenderer from "./components/MarkdownRenderer";
 import PostCard from "../components/PostCard";
-import type { NotionPost, NotionPostMeta } from "@/lib/types/notion";
+import type { Post, PostMeta } from "@/lib/types/post";
+import { extractToc } from "../lib/toc";
+import TableOfContents from "./components/TableOfContents";
 
-export const revalidate = 3600;
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const posts = await getAllPostsMeta();
@@ -29,10 +31,10 @@ export async function generateMetadata({
 }
 
 function getRecentPosts(
-  currentPost: NotionPost,
-  allPosts: NotionPostMeta[],
+  currentPost: Post,
+  allPosts: PostMeta[],
   limit: number = 3
-): NotionPostMeta[] {
+): PostMeta[] {
   return allPosts
     .filter((post) => post.slug !== currentPost.slug)
     .slice(0, limit);
@@ -53,6 +55,12 @@ export default async function BlogPostDetailPage({
   const recentPosts = getRecentPosts(postContent, allPosts, 3);
 
   const category = postContent.category;
+  const toc = extractToc(postContent.content);
+
+  // 목록은 날짜 내림차순: 이전 글 = 더 오래된 글, 다음 글 = 더 새로운 글
+  const idx = allPosts.findIndex((p) => p.slug === postContent.slug);
+  const prevPost = idx >= 0 ? allPosts[idx + 1] : undefined;
+  const nextPost = idx > 0 ? allPosts[idx - 1] : undefined;
 
   const categoryConfig = {
     posts: {
@@ -69,7 +77,14 @@ export default async function BlogPostDetailPage({
   return (
     <main className="min-h-screen bg-stone-100 text-stone-700 dark:bg-gray-900 dark:text-white">
       <div className="container mx-auto px-6 py-12 pt-16">
-        <article className="mx-auto max-w-3xl py-8">
+        <article className="relative mx-auto max-w-3xl py-8">
+          {toc.length >= 2 && (
+            <aside className="absolute left-full top-0 ml-6 hidden h-full w-52 xl:block">
+              <div className="sticky top-24 pt-8">
+                <TableOfContents items={toc} />
+              </div>
+            </aside>
+          )}
           {/* 뒤로가기 버튼 */}
           <div className="mb-6">
             <Link
@@ -88,6 +103,11 @@ export default async function BlogPostDetailPage({
               >
                 {categoryConfig[category].label}
               </span>
+              {postContent.draft && (
+                <span className="rounded-full bg-stone-300 px-3 py-1 text-sm font-medium text-stone-700 dark:bg-gray-600 dark:text-gray-200">
+                  초안
+                </span>
+              )}
               <time className="text-sm text-stone-600 dark:text-gray-400">
                 {format(parseISO(postContent.date), "LLLL d, yyyy")}
               </time>
@@ -118,6 +138,42 @@ export default async function BlogPostDetailPage({
 
           {/* 본문 */}
           <MarkdownRenderer content={postContent.content} />
+
+          {(prevPost || nextPost) && (
+            <nav
+              aria-label="이전/다음 글"
+              className="mt-12 grid gap-4 border-t border-stone-300 pt-8 dark:border-gray-700 sm:grid-cols-2"
+            >
+              {prevPost ? (
+                <Link
+                  href={prevPost.url}
+                  className="rounded-lg border border-stone-300/60 p-4 transition-colors hover:bg-stone-200/60 dark:border-gray-700 dark:hover:bg-gray-800"
+                >
+                  <span className="text-xs text-stone-500 dark:text-gray-400">
+                    ← 이전 글
+                  </span>
+                  <span className="mt-1 block font-semibold">
+                    {prevPost.title}
+                  </span>
+                </Link>
+              ) : (
+                <span />
+              )}
+              {nextPost && (
+                <Link
+                  href={nextPost.url}
+                  className="rounded-lg border border-stone-300/60 p-4 text-right transition-colors hover:bg-stone-200/60 dark:border-gray-700 dark:hover:bg-gray-800 sm:col-start-2"
+                >
+                  <span className="text-xs text-stone-500 dark:text-gray-400">
+                    다음 글 →
+                  </span>
+                  <span className="mt-1 block font-semibold">
+                    {nextPost.title}
+                  </span>
+                </Link>
+              )}
+            </nav>
+          )}
         </article>
 
         {/* 최신 글 */}
@@ -136,6 +192,7 @@ export default async function BlogPostDetailPage({
                   subtitle={post.subtitle}
                   category={post.category}
                   tags={post.tags}
+                  draft={post.draft}
                 />
               ))}
             </div>
