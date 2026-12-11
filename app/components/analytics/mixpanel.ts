@@ -33,7 +33,7 @@ export type AnalyticsEvent =
     }
   | {
       name: "blog_post_click";
-      props: { slug: string; title: string; category: "posts" | "notes" };
+      props: { slug: string; title: string; category: string };
     };
 
 export function track<N extends AnalyticsEvent["name"]>(

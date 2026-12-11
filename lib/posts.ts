@@ -3,7 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { findWikilink } from "@/app/blog/lib/wikilink";
-import type { Post, PostCategory, PostMeta } from "./types/post";
+import { findInvalidTag } from "@/app/blog/lib/tags";
+import { parseCategory, type PostCategory } from "@/app/blog/lib/category";
+import type { Post, PostMeta } from "./types/post";
 
 export const POSTS_DIR = path.join(process.cwd(), "content", "blog");
 
@@ -50,12 +52,7 @@ function parsePostFile(file: string): Post {
   }
   const date = toIsoDate(frontmatter, file);
 
-  const category = (data.category ?? "posts") as PostCategory;
-  if (category !== "posts" && category !== "notes") {
-    throw new Error(
-      `[blog] ${file}: category는 posts 또는 notes여야 합니다 (현재: ${String(data.category)})`
-    );
-  }
+  const category = parseCategory(data.category, file);
 
   const wikilinkLine = findWikilink(content);
   if (wikilinkLine) {
@@ -65,6 +62,12 @@ function parsePostFile(file: string): Post {
   }
 
   const tags = Array.isArray(data.tags) ? data.tags.map(String) : [];
+  const invalidTag = findInvalidTag(tags);
+  if (invalidTag !== null) {
+    throw new Error(
+      `[blog] ${file}: 태그 "${invalidTag}"는 Obsidian에서 쓸 수 없습니다. 띄어 쓰려면 공백 대신 밑줄을 쓰고(예: 읽은_글, 화면에는 "읽은 글"로 보임) #과 숫자만으로 된 태그는 피해 주세요`
+    );
+  }
 
   return {
     title: data.title.trim(),

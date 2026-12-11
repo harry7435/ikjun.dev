@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import MarkdownRenderer from "./components/MarkdownRenderer";
 import PostCard from "../components/PostCard";
 import type { Post, PostMeta } from "@/lib/types/post";
+import { getCategoryConfig } from "../lib/category";
 import { extractToc } from "../lib/toc";
 import TableOfContents from "./components/TableOfContents";
+import { formatTag } from "../lib/tags";
 
 export const dynamicParams = false;
 
@@ -62,17 +64,7 @@ export default async function BlogPostDetailPage({
   const prevPost = idx >= 0 ? allPosts[idx + 1] : undefined;
   const nextPost = idx > 0 ? allPosts[idx - 1] : undefined;
 
-  const categoryConfig = {
-    posts: {
-      label: "블로그",
-      color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
-    },
-    notes: {
-      label: "노트",
-      color:
-        "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-    },
-  };
+  const categoryConfig = getCategoryConfig(category);
 
   return (
     <main className="min-h-screen bg-stone-100 text-stone-700 dark:bg-gray-900 dark:text-white">
@@ -99,9 +91,9 @@ export default async function BlogPostDetailPage({
           <header className="mb-8 text-center">
             <div className="mb-4 flex items-center justify-center gap-3">
               <span
-                className={`rounded-full px-3 py-1 text-sm font-medium ${categoryConfig[category].color}`}
+                className={`rounded-full px-3 py-1 text-sm font-medium ${categoryConfig.color}`}
               >
-                {categoryConfig[category].label}
+                {categoryConfig.label}
               </span>
               {postContent.draft && (
                 <span className="rounded-full bg-stone-300 px-3 py-1 text-sm font-medium text-stone-700 dark:bg-gray-600 dark:text-gray-200">
@@ -124,13 +116,14 @@ export default async function BlogPostDetailPage({
             {/* 태그 */}
             {postContent.tags && postContent.tags.length > 0 && (
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {postContent.tags.map((tag, index) => (
-                  <span
-                    key={index}
-                    className="rounded-full bg-stone-200 px-3 py-1 text-sm text-stone-700 dark:bg-gray-700 dark:text-gray-300"
+                {postContent.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/blog?tag=${encodeURIComponent(tag)}`}
+                    className="rounded-full bg-stone-200 px-3 py-1 text-sm text-stone-700 transition-colors hover:bg-stone-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
                   >
-                    #{tag}
-                  </span>
+                    #{formatTag(tag)}
+                  </Link>
                 ))}
               </div>
             )}

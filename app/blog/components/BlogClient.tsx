@@ -1,43 +1,82 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import type { PostMeta } from "@/lib/types/post";
 import PostCard from "./PostCard";
 import CategoryFilter from "./CategoryFilter";
+import TagFilter from "./TagFilter";
+import FilterQuerySync from "./FilterQuerySync";
 import { track } from "@/app/components/analytics/mixpanel";
-
-type CategoryType = "all" | "posts" | "notes";
+import type { PostCategory } from "../lib/category";
+import {
+  countCategories,
+  countTags,
+  filterPosts,
+  parseFilter,
+} from "../lib/tags";
 
 interface BlogClientProps {
   posts: PostMeta[];
-  stats: {
-    all: number;
-    posts: number;
-    notes: number;
-  };
 }
 
-export default function BlogClient({ posts, stats }: BlogClientProps) {
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>("all");
+export default function BlogClient({ posts }: BlogClientProps) {
+  // 필터는 URL 쿼리(?category=&tag=)와 맞춘다. 쿼리 읽기는 FilterQuerySync가 맡고,
+  // 초기 상태는 항상 "전체"라 /blog 정적 HTML에는 전체 목록이 들어간다.
+  const [filter, setFilter] = useState<ReturnType<typeof parseFilter>>(() =>
+    parseFilter(null, null)
+  );
+  const { category, tag } = filter;
 
-  const filteredContent =
-    selectedCategory === "all"
-      ? posts
-      : posts.filter((item) => item.category === selectedCategory);
+  const counts = useMemo(() => countCategories(posts), [posts]);
+  const inCategory = useMemo(
+    () => filterPosts(posts, { category, tag: null }),
+    [posts, category]
+  );
+  const tagCounts = useMemo(() => countTags(inCategory), [inCategory]);
+  const filtered = useMemo(
+    () => filterPosts(posts, { category, tag }),
+    [posts, category, tag]
+  );
+
+  const update = (next: {
+    category: PostCategory | "all";
+    tag: string | null;
+  }) => {
+    setFilter(next);
+    const params = new URLSearchParams();
+    if (next.category !== "all") params.set("category", next.category);
+    if (next.tag) params.set("tag", next.tag);
+    const qs = params.toString();
+    // Next 15는 history.replaceState를 라우터와 동기화한다(스크롤·리렌더 없음).
+    window.history.replaceState(
+      null,
+      "",
+      qs ? `${window.location.pathname}?${qs}` : window.location.pathname
+    );
+  };
 
   return (
     <>
+      <Suspense fallback={null}>
+        <FilterQuerySync onChange={setFilter} />
+      </Suspense>
       <CategoryFilter
-        selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
-        stats={stats}
+        selectedCategory={category}
+        // 카테고리를 바꾸면 태그 목록이 달라지므로 태그는 해제한다.
+        onCategoryChange={(c) => update({ category: c, tag: null })}
+        counts={counts}
+      />
+      <TagFilter
+        tags={tagCounts}
+        selectedTag={tag}
+        onTagChange={(t) => update({ category, tag: t })}
       />
 
       <div className="flex flex-col gap-y-6">
-        {filteredContent.length > 0 ? (
-          filteredContent.map((item, idx) => (
+        {filtered.length > 0 ? (
+          filtered.map((item) => (
             <PostCard
-              key={`${item.category}-${idx}`}
+              key={item.slug}
               href={item.url}
               title={item.title || "제목 없음"}
               postDate={item.date}
@@ -56,7 +95,7 @@ export default function BlogClient({ posts, stats }: BlogClientProps) {
           ))
         ) : (
           <div className="py-12 text-center text-stone-500 dark:text-gray-400">
-            해당 카테고리에 글이 없습니다.
+            조건에 맞는 글이 없습니다.
           </div>
         )}
       </div>
