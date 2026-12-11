@@ -8,6 +8,7 @@ import type { Post, PostMeta } from "@/lib/types/post";
 import { getCategoryConfig } from "../lib/category";
 import { extractToc } from "../lib/toc";
 import TableOfContents from "./components/TableOfContents";
+import { formatTag } from "../lib/tags";
 
 export const dynamicParams = false;
 
@@ -121,7 +122,7 @@ export default async function BlogPostDetailPage({
                     href={`/blog?tag=${encodeURIComponent(tag)}`}
                     className="rounded-full bg-stone-200 px-3 py-1 text-sm text-stone-700 transition-colors hover:bg-stone-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
                   >
-                    #{tag}
+                    #{formatTag(tag)}
                   </Link>
                 ))}
               </div>

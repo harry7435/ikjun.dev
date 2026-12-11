@@ -1,4 +1,4 @@
-import type { TagCount } from "../lib/tags";
+import { formatTag, type TagCount } from "../lib/tags";
 
 interface TagFilterProps {
   tags: TagCount[];
@@ -29,7 +29,7 @@ export default function TagFilter({
                 : "bg-stone-200/60 text-stone-600 hover:bg-stone-300/60 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
             }`}
           >
-            #{tag}
+            #{formatTag(tag)}
             <span className="ml-1 opacity-70">{count}</span>
             {isSelected && <span aria-hidden="true"> ✕</span>}
           </button>

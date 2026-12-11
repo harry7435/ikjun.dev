@@ -64,3 +64,21 @@ export function filterPosts<T extends Filterable>(
       (filter.tag === null || p.tags.includes(filter.tag))
   );
 }
+
+/**
+ * Obsidian이 태그로 인정하지 않는 값을 찾는다(공백·`#` 포함, 숫자로만 구성).
+ * 이런 태그는 Obsidian 속성에서 오류로 표시되고 태그 검색에도 잡히지 않는다.
+ * 띄어 쓰고 싶으면 밑줄(`읽은_글`)로 쓴다. 화면에는 formatTag가 공백으로 보여준다.
+ */
+export function findInvalidTag(tags: string[]): string | null {
+  return tags.find((t) => /[\s#]/.test(t) || /^\d+$/.test(t)) ?? null;
+}
+
+/**
+ * 화면 표시용 태그 이름. Obsidian 태그는 공백을 못 쓰므로 밑줄을 공백으로 보여준다
+ * (`읽은_글` → "읽은 글"). URL 쿼리와 필터 비교에는 원래 값을 쓴다.
+ * 하이픈은 `react-query`처럼 이름의 일부인 경우가 많아 바꾸지 않는다.
+ */
+export function formatTag(tag: string): string {
+  return tag.replace(/_/g, " ");
+}

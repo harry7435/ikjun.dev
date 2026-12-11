@@ -1,6 +1,7 @@
 import { format, parseISO } from "date-fns";
 import Link from "next/link";
 import { getCategoryConfig, type PostCategory } from "../lib/category";
+import { formatTag } from "../lib/tags";
 
 interface PostCardProps {
   href: string;
@@ -68,7 +69,7 @@ export default function PostCard({
                 key={index}
                 className="rounded bg-stone-300/50 px-2 py-1 text-xs text-stone-600 dark:bg-gray-700 dark:text-gray-400"
               >
-                #{tag}
+                #{formatTag(tag)}
               </span>
             ))}
             {tags.length > 3 && (
